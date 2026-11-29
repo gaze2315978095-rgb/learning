@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>通用刷题复习</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#1f2937;--sub:#6b7280;--pri:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#e5e7eb;--nav:#fff;--shadow:0 2px 8px rgba(0,0,0,.06)}
+body.dark{--bg:#111827;--card:#1f2937;--text:#f3f4f6;--sub:#9ca3af;--pri:#3b82f6;--line:#374151;--nav:#1f2937;--shadow:0 2px 8px rgba(0,0,0,.4)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6;padding-bottom:70px}
+header{position:sticky;top:0;z-index:10;background:var(--pri);color:#fff;padding:12px 16px;font-weight:600;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+header small{font-weight:400;font-size:12px;opacity:.85}
+main{padding:12px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+h3{margin:0 0 10px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{border:none;border-radius:10px;padding:10px 14px;font-size:14px;background:var(--pri);color:#fff;cursor:pointer;font-family:inherit}
+button:active{opacity:.85}
+button.ghost{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+button.gray{background:#e5e7eb;color:#374151}
+body.dark button.gray{background:#374151;color:#e5e7eb}
+button.ok{background:var(--ok)} button.bad{background:var(--bad)}
+button.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=number],input[type=text],input[type=password]{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font-size:14px;font-family:inherit;width:100%}
+label.chk{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:4px 0;cursor:pointer;background:var(--card)}
+label.chk input{width:18px;height:18px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:7px 0;font-size:15px}
+.opt.sel{border-color:var(--pri);background:rgba(37,99,235,.08)}
+.opt.ok{border-color:var(--ok);background:rgba(22,163,74,.1)}
+.opt.bad{border-color:var(--bad);background:rgba(220,38,38,.1)}
+.q{font-size:16px;font-weight:600;margin-bottom:10px;word-break:break-word}
+.meta{font-size:12px;color:var(--sub);margin-bottom:8px}
+.material{background:rgba(37,99,235,.06);border-left:4px solid var(--pri);padding:10px;border-radius:8px;margin:10px 0;font-size:14px;white-space:pre-wrap}
+.ans{background:rgba(22,163,74,.1);border-left:4px solid var(--ok);padding:10px;border-radius:8px;margin:10px 0;font-size:14px;white-space:pre-wrap}
+.stat{font-size:13px;color:var(--sub)}
+.big{font-size:26px;font-weight:700;color:var(--pri)}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:none}
+.tag{font-size:11px;padding:2px 7px;border-radius:20px;background:rgba(37,99,235,.12);color:var(--pri);white-space:nowrap}
+.empty{text-align:center;color:var(--sub);padding:30px 10px;font-size:14px}
+.progress{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;background:var(--pri);width:0;transition:width .2s}
+textarea{width:100%;min-height:100px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font-family:inherit;font-size:14px;resize:vertical}
+input.blank{display:inline-block;width:120px;margin:0 4px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font-size:14px;font-family:inherit}
+.card-list{display:flex;flex-wrap:wrap;gap:6px}
+.qnum{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.qnum.done{background:rgba(37,99,235,.15);border-color:var(--pri);color:var(--pri)}
+.qnum.cur{outline:2px solid var(--pri)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--nav);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+nav button{flex:1;background:transparent;color:var(--sub);border-radius:0;padding:8px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:var(--pri)}
+nav b{font-size:17px;line-height:1}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:99;opacity:0;transition:.3s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+@media(max-width:420px){main{padding:8px}button{padding:9px 12px}header{padding:10px 12px}input.blank{width:90px}}
+</style>
+</head>
+<body>
+<header><span>通用刷题复习</span><small id="hdrSub"></small></header>
+<main id="app"></main>
+<nav>
+<button data-tab="study" class="on"><b>📚</b>学习</button>
+<button data-tab="exam"><b>📝</b>考试</button>
+<button data-tab="wrong"><b>❌</b>错题</button>
+<button data-tab="stats"><b>📊</b>统计</button>
+<button data-tab="settings"><b>⚙️</b>设置</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const LS_KEY="generic_quiz_v1";
+const TYPES={j:"判断题",s:"单选题",d:"多选题",f:"填空题",a:"简答题",b:"辨析题",m:"材料题",n:"名词解释"};
+let DB=load();
+let state={tab:"study",study:null,exam:null,bankPage:false};
+
+function defaultDB(){return{cur:"",banks:{},settings:{dark:false}}}
+function load(){try{const x=JSON.parse(localStorage.getItem(LS_KEY));if(!x)return defaultDB();return Object.assign(defaultDB(),x)}catch(e){return defaultDB()}}
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(DB))}catch(e){toast("保存失败，可能存储空间不足")}}
+function save(){persist();scheduleSync()}
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function norm(s){return String(s==null?"":s).replace(/[\s，。、；：,.;:（）()“”"']/g,"").toLowerCase()}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),1800)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function typeName(t){return TYPES[t]||t}
+function curBank(){return DB.banks[DB.cur]||null}
+function curQs(){const b=curBank();return b?b.questions:[]}
+function getQ(id){return curQs().find(q=>q.id===id)}
+function secName(id){const b=curBank();if(!b)return id;const s=b.sections.find(x=>x.id===id);return s?s.name:id}
+function headerSub(t){$("#hdrSub").textContent=t||""}
+function applyDark(){document.body.classList.toggle("dark",!!DB.settings.dark)}
+
+function validateBank(d){
+  const errs=[];
+  if(!d||typeof d!=="object")return["不是有效对象"];
+  if(!d.meta||!d.meta.name)errs.push("缺少 meta.name");
+  if(!Array.isArray(d.sections))errs.push("缺少 sections 数组");
+  if(!Array.isArray(d.questions))errs.push("缺少 questions 数组");
+  if(errs.length)return errs;
+  const secIds=new Set(d.sections.map(s=>s.id));
+  const qids=new Set();
+  d.questions.forEach((q,i)=>{
+    const p=`第${i+1}题(${q.id||"无id"})`;
+    if(!q.id)errs.push(p+"缺少id");
+    else if(qids.has(q.id))errs.push(p+"id重复");
+    else qids.add(q.id);
+    if(!q.section||!secIds.has(q.section))errs.push(p+"板块无效");
+    if(!q.kp)errs.push(p+"缺少知识点");
+    if(!q.q)errs.push(p+"缺少题干");
+    if(!["j","s","d","f","a","b","m","n"].includes(q.type))errs.push(p+"题型无效");
+    if(q.type==="s"||q.type==="d"){
+      if(!Array.isArray(q.opts)||q.opts.length<2)errs.push(p+"选项不足");
+      if(q.type==="s"&&(typeof q.ans!=="number"||q.ans<0||q.ans>=q.opts.length))errs.push(p+"单选答案无效");
+      if(q.type==="d"&&(!Array.isArray(q.ans)||!q.ans.length||q.ans.some(a=>a<0||a>=q.opts.length)))errs.push(p+"多选答案无效");
+    }
+    if(q.type==="j"&&q.ans!==1&&q.ans!==0)errs.push(p+"判断答案无效");
+    if(q.type==="f"){
+      if(q.blanks){
+        const cnt=(q.q.match(/______/g)||[]).length;
+        if(cnt!==q.blanks.length)errs.push(p+"空位数与blanks长度不一致");
+        if(!q.blanks.every(x=>Array.isArray(x)&&x.length))errs.push(p+"blanks格式错误");
+      }else if(!Array.isArray(q.ans)||!q.ans.length)errs.push(p+"填空答案无效");
+    }
+    if(q.type==="a"&&!q.ans)errs.push(p+"简答参考答案缺失");
+    if(q.type==="n"&&!q.ans)errs.push(p+"名词解释参考答案缺失");
+    if(q.type==="b"&&((q.judge!==1&&q.judge!==0)||!q.ans))errs.push(p+"辨析题格式错误");
+    if(q.type==="m"&&(!q.material||!q.ans))errs.push(p+"材料题格式错误");
+    if(!q.source)errs.push(p+"缺少原文依据");
+  });
+  return errs;
+}
+function importBank(d,append){
+  const errs=validateBank(d);
+  if(errs.length)return{ok:false,errs};
+  const b=curBank();
+  if(append&&b){
+    const exQ=new Set(b.questions.map(q=>q.id));
+    const exS=new Set(b.sections.map(s=>s.id));
+    d.sections.forEach(s=>{if(!exS.has(s.id)){b.sections.push(s);exS.add(s.id)}});
+    let added=0,skip=0;
+    d.questions.forEach(q=>{if(exQ.has(q.id)){skip++;return}b.questions.push(q);exQ.add(q.id);added++});
+    save();
+    return{ok:true,added,skipped:skip};
+  }else{
+    const id="b"+Date.now();
+    DB.banks[id]={meta:d.meta,sections:d.sections,questions:d.questions,wrong:{},mastered:{},fav:{},history:[],stats:{total:0,correct:0,bySec:{}}};
+    DB.cur=id;save();
+    return{ok:true,id};
+  }
+}
+const DEMO={
+  meta:{name:"演示题库",subject:"演示",version:"1.0",created:"2026-11-16",description:"4道演示题，导入自己的题库后可删除"},
+  sections:[{id:"demo",name:"演示板块"}],
+  questions:[
+    {id:"demo-001",section:"demo",kp:"demo-01 演示判断",type:"j",q:"这是一道判断题示例。",ans:1,source:"示例原文：判断题正确。"},
+    {id:"demo-002",section:"demo",kp:"demo-02 演示单选",type:"s",q:"这是单选题示例，正确答案是A。",opts:["A选项","B选项","C选项"],ans:0,source:"示例原文：单选题选A。"},
+    {id:"demo-003",section:"demo",kp:"demo-03 演示填空",type:"f",q:"填空示例：______是答案。",ans:["答案"],source:"示例原文：答案是答案。"},
+    {id:"demo-004",section:"demo",kp:"demo-04 演示名词解释",type:"n",q:"请解释：共青团",ans:"中国共产主义青年团是中国共产党领导的先进青年的群团组织，是党的助手和后备军。",source:"示例原文：共青团定义。"}
+  ]
+};
+
+function isCorrect(q,u){
+  if(u==null)return false;
+  if(q.type==="j")return u===q.ans;
+  if(q.type==="s")return u===q.ans;
+  if(q.type==="d")return Array.isArray(u)&&u.slice().sort().join()===q.ans.slice().sort().join();
+  if(q.type==="f"){
+    if(q.blanks){if(!Array.isArray(u))return false;return q.blanks.every((acc,i)=>acc.some(a=>norm(a)===norm(u[i]||"")))}
+    return q.ans.some(a=>norm(a)===norm(u));
+  }
+  return false;
+}
+function answerText(q){
+  if(q.type==="j")return q.ans?"正确":"错误";
+  if(q.type==="s")return q.opts[q.ans];
+  if(q.type==="d")return q.ans.map(i=>q.opts[i]).join("；");
+  if(q.type==="f"){if(q.blanks)return q.blanks.map(x=>x.join("/")).join("；");return q.ans.join(" / ")}
+  if(q.type==="b")return"判断："+(q.judge?"正确":"错误")+"；理由："+q.ans;
+  return q.ans;
+}
+function recordStat(q,ok){const b=curBank();if(!b)return;b.stats.total++;if(ok)b.stats.correct++;if(!b.stats.bySec[q.section])b.stats.bySec[q.section]={total:0,correct:0};b.stats.bySec[q.section].total++;if(ok)b.stats.bySec[q.section].correct++}
+function addWrong(q){const b=curBank();if(!b)return;const w=b.wrong[q.id]||{count:0,last:0,streak:0};w.count++;w.last=Date.now();w.streak=0;b.wrong[q.id]=w}
+function markResult(q,ok){const b=curBank();if(!b)return;if(ok){if(b.wrong[q.id]){b.wrong[q.id].streak=(b.wrong[q.id].streak||0)+1;if(b.wrong[q.id].streak>=2)delete b.wrong[q.id]}}else addWrong(q)}
+
+function render(){
+  applyDark();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===state.tab));
+  if(state.bankPage){renderBankPage();return}
+  if(state.tab==="study")renderStudy();
+  else if(state.tab==="exam")renderExam();
+  else if(state.tab==="wrong")renderWrong();
+  else if(state.tab==="stats")renderStats();
+  else renderSettings();
+}
+
+/* ===== 题库管理 ===== */
+function renderBankPage(){
+  headerSub("题库管理");
+  const b=curBank();
+  let html=`<div class="card"><h3>当前题库</h3>`;
+  if(b){
+    html+=`<div class="stat">名称：${esc(b.meta.name)}</div><div class="stat">题数：${b.questions.length}　板块：${b.sections.length}</div>`;
+    if(b.meta.description)html+=`<div class="stat">说明：${esc(b.meta.description)}</div>`;
+  }else{
+    html+=`<div class="empty">当前没有题库，请导入或加载演示题库</div>`;
+  }
+  html+=`<div class="row" style="margin-top:10px"><button id="bkBack">返回</button><button class="gray" id="bkDemo">加载演示题库</button></div></div>`;
+  html+=`<div class="card"><h3>导入题库</h3>
+    <div class="stat">选择 JSON 文件，或把 JSON 粘贴到下方文本框。</div>
+    <div class="row" style="margin-top:8px"><button id="bkFileBtn">选择文件</button><input type="file" id="bkFile" accept=".json,application/json" style="display:none"></div>
+    <textarea id="bkText" placeholder="在这里粘贴题库 JSON"></textarea>
+    <div class="row" style="margin-top:8px"><button id="bkImport">导入为新题库</button><button class="ghost" id="bkAppend">追加到当前题库</button></div>
+  </div>`;
+  if(b){
+    html+=`<div class="card"><h3>板块清单</h3>`;
+    b.sections.forEach(s=>{
+      const qs=b.questions.filter(q=>q.section===s.id);
+      const kps=new Set(qs.map(q=>q.kp));
+      html+=`<div class="list-item"><span>${esc(s.name)}</span><span class="stat">${kps.size}个知识点 · ${qs.length}题</span></div>`;
+    });
+    html+=`</div>`;
+  }
+  html+=`<div class="card"><h3>题库列表</h3>`;
+  const ids=Object.keys(DB.banks);
+  if(!ids.length)html+=`<div class="empty">暂无题库</div>`;
+  else ids.forEach(id=>{
+    const bb=DB.banks[id];
+    html+=`<div class="list-item"><div><div style="font-weight:600">${esc(bb.meta.name)}</div><div class="stat">${bb.questions.length}题${id===DB.cur?" · 当前":""}</div></div><div class="row" style="margin:0"><button class="gray sm" data-use="${id}">使用</button><button class="bad sm" data-del="${id}">删除</button></div></div>`;
+  });
+  html+=`</div>`;
+  html+=`<div class="card"><h3>导出</h3><div class="row"><button id="bkExport">导出当前题库JSON</button></div><div class="stat">导出后可用于备份或分享。</div></div>`;
+  app.innerHTML=html;
+  $("#bkBack").onclick=()=>{state.bankPage=false;render()};
+  $("#bkDemo").onclick=()=>{const r=importBank(DEMO,false);if(r.ok){toast("已加载演示题库");state.bankPage=false;render()}else toast("演示题库导入失败")};
+  $("#bkFileBtn").onclick=()=>$("#bkFile").click();
+  $("#bkFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);$("#bkText").value=JSON.stringify(d,null,2);toast("已读取，可点导入")}catch(x){toast("文件不是有效JSON")}};r.readAsText(f)};
+  $("#bkImport").onclick=()=>{
+    let d;try{d=JSON.parse($("#bkText").value)}catch(e){toast("JSON格式错误");return}
+    const r=importBank(d,false);
+    if(r.ok){toast("导入成功");state.bankPage=false;render()}else toast("导入失败："+r.errs[0]);
+  };
+  $("#bkAppend").onclick=()=>{
+    if(!curBank()){toast("当前没有题库，请先导入");return}
+    let d;try{d=JSON.parse($("#bkText").value)}catch(e){toast("JSON格式错误");return}
+    const r=importBank(d,true);
+    if(r.ok){toast(`追加成功：新增${r.added}题，跳过${r.skipped}题`);renderBankPage()}else toast("追加失败："+r.errs[0]);
+  };
+  app.querySelectorAll("[data-use]").forEach(x=>x.onclick=()=>{DB.cur=x.dataset.use;save();toast("已切换");renderBankPage()});
+  app.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{if(confirm("确定删除该题库及其记录？")){delete DB.banks[x.dataset.del];if(DB.cur===x.dataset.del)DB.cur=Object.keys(DB.banks)[0]||"";save();renderBankPage()}});
+  $("#bkExport").onclick=()=>{
+    const bb=curBank();if(!bb){toast("没有题库");return}
+    const out={meta:bb.meta,sections:bb.sections,questions:bb.questions};
+    const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(bb.meta.name||"题库")+".json";a.click();toast("已导出");
+  };
+}
+
+/* ===== 学习模式 ===== */
+function renderStudy(){
+  if(state.study&&state.study.list){renderStudyQ();return}
+  headerSub("学习模式");
+  const b=curBank();
+  if(!b){app.innerHTML=`<div class="card"><div class="empty">还没有题库，请先到设置页导入题库</div><div class="row"><button id="goBank">去题库管理</button></div></div>`;$("#goBank").onclick=()=>{state.bankPage=true;render()};return}
+  const secOpts=b.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  const kpOpts=[...new Set(b.questions.map(q=>q.kp))].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  const typeOpts=Object.keys(TYPES).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
+  app.innerHTML=`<div class="card"><h3>选择学习范围</h3>
+    <div class="row"><select id="stSec"><option value="">全部板块</option>${secOpts}</select></div>
+    <div class="row"><select id="stType"><option value="">全部题型</option>${typeOpts}</select></div>
+    <div class="row"><select id="stKp"><option value="">全部知识点</option>${kpOpts}</select></div>
+    <div class="row"><button id="stStart">开始学习（随机顺序）</button><button class="ghost" id="stFull">全覆盖（每知识点1题）</button></div>
+    <div class="row"><button class="gray sm" id="stWrongOnly">只学错题</button><button class="gray sm" id="stUnmastered">只学未掌握</button><button class="gray sm" id="stFavOnly">只学收藏</button></div>
+    <div class="stat">已掌握 ${Object.values(b.mastered).filter(Boolean).length} · 错题 ${Object.keys(b.wrong).length} · 收藏 ${Object.keys(b.fav).length}</div>
+  </div>`;
+  const getOpts=()=>({sec:$("#stSec").value,type:$("#stType").value,kp:$("#stKp").value,random:true});
+  $("#stStart").onclick=()=>startStudy(getOpts());
+  $("#stFull").onclick=()=>startStudy({...getOpts(),full:true});
+  $("#stWrongOnly").onclick=()=>startStudy({...getOpts(),wrongOnly:true});
+  $("#stUnmastered").onclick=()=>startStudy({...getOpts(),unmastered:true});
+  $("#stFavOnly").onclick=()=>startStudy({...getOpts(),favOnly:true});
+}
+function startStudy(o){
+  const b=curBank();if(!b){toast("请先导入题库");return}
+  let list=b.questions.slice();
+  if(o.sec)list=list.filter(q=>q.section===o.sec);
+  if(o.type)list=list.filter(q=>q.type===o.type);
+  if(o.kp)list=list.filter(q=>q.kp===o.kp);
+  if(o.wrongOnly)list=list.filter(q=>b.wrong[q.id]);
+  if(o.unmastered)list=list.filter(q=>!b.mastered[q.id]);
+  if(o.favOnly)list=list.filter(q=>b.fav[q.id]);
+  if(o.full){const m={};list.forEach(q=>{if(!m[q.kp])m[q.kp]=[];m[q.kp].push(q)});list=Object.values(m).map(a=>a[Math.floor(Math.random()*a.length)])}
+  if(!list.length){toast("没有符合条件的题目");return}
+  if(o.random!==false)list=shuffle(list);
+  state.study={list,idx:0,answered:{},shown:{},locked:{},autoTimer:null};
+  render();
+}
+function autoNext(){const st=state.study;if(!st)return;if(st.autoTimer)clearTimeout(st.autoTimer);st.autoTimer=setTimeout(()=>{st.autoTimer=null;if(state.study!==st)return;if(st.idx<st.list.length-1){st.idx++;renderStudyQ()}else toast("已完成本轮学习")},500)}
+function renderStudyQ(){
+  const st=state.study;const q=st.list[st.idx];const b=curBank();
+  headerSub(`学习 ${st.idx+1}/${st.list.length}`);
+  const shown=!!st.shown[q.id];const locked=!!st.locked[q.id];const ua=st.answered[q.id];
+  let html=`<div class="card"><div class="meta">${esc(secName(q.section))} · ${esc(q.kp)} · ${typeName(q.type)}</div>`;
+  if(q.type==="m"&&q.material)html+=`<div class="material">${esc(q.material)}</div>`;
+  const inlineBlank=q.type==="f"&&q.blanks;/* 多空填空：题干随输入框一起渲染，避免重复出现 */
+  if(!inlineBlank)html+=`<div class="q">${esc(q.q)}</div>`;
+  if(q.type==="j"){
+    const mk=v=>{let c="opt";if(locked){if(q.ans===v)c+=" ok";else if(ua===v)c+=" bad"}else if(ua===v)c+=" sel";return`<button class="${c}" data-opt="${v}" ${locked?"disabled":""}>${v?"正确":"错误"}</button>`};
+    html+=mk(1)+mk(0);
+  }else if(q.type==="s"){
+    q.opts.forEach((o,i)=>{let c="opt";if(locked){if(q.ans===i)c+=" ok";else if(ua===i)c+=" bad"}else if(ua===i)c+=" sel";html+=`<button class="${c}" data-opt="${i}" ${locked?"disabled":""}>${String.fromCharCode(65+i)}. ${esc(o)}</button>`});
+  }else if(q.type==="d"){
+    const arr=Array.isArray(ua)?ua:[];
+    q.opts.forEach((o,i)=>{let c="opt";const sel=arr.includes(i);const right=q.ans.includes(i);if(locked){if(right)c+=" ok";else if(sel)c+=" bad"}else if(sel)c+=" sel";html+=`<button class="${c}" data-opt="${i}" ${locked?"disabled":""}>${String.fromCharCode(65+i)}. ${esc(o)}</button>`});
+  }else if(q.type==="f"){
+    if(q.blanks){
+      const parts=q.q.split("______");const arr=Array.isArray(ua)?ua:[];let fh="";
+      parts.forEach((p,i)=>{fh+=esc(p);if(i<parts.length-1)fh+=`<input class="blank" data-bi="${i}" value="${esc(arr[i]||"")}" ${locked?"disabled":""}>`});
+      html+=`<div class="q">${fh}</div>`;
+    }else{
+      html+=`<input type="text" id="fillIn" placeholder="请输入答案" value="${esc(ua||"")}" ${locked?"disabled":""}>`;
+    }
+  }else if(q.type==="a"||q.type==="n"){
+    html+=`<textarea id="shortAns" placeholder="${q.type==="n"?"请写出你的名词解释，再查看参考答案自评":"请先写下你的答案，再查看参考答案自评"}" ${(locked||shown)?"disabled":""}>${esc(ua||"")}</textarea>`;
+  }else if(q.type==="b"){
+    const u=ua||{};const judged=u.judge!==undefined;
+    html+=`<div class="row"><button class="opt ${judged?(u.judge===1?(q.judge===1?"ok":"bad"):""):""}" data-j="1" ${judged?"disabled":""}>正确</button><button class="opt ${judged?(u.judge===0?(q.judge===0?"ok":"bad"):""):""}" data-j="0" ${judged?"disabled":""}>错误</button></div>`;
+    if(judged)html+=`<textarea id="reasonIn" placeholder="请写出理由" ${shown||locked?"disabled":""}>${esc(u.reason||"")}</textarea>`;
+  }else if(q.type==="m"){
+    html+=`<textarea id="matAns" placeholder="请先写下你的答案，再查看参考答案自评" ${(locked||shown)?"disabled":""}>${esc(ua||"")}</textarea>`;
+  }
+  if(shown)html+=`<div class="ans"><b>参考答案：</b>${esc(answerText(q))}</div>`;
+  if(q.source)html+=`<div class="stat" style="margin-top:6px">原文依据：${esc(q.source)}</div>`;
+  html+=`<div class="row" style="margin-top:12px">`;
+  if(!locked){
+    if(q.type==="d"||q.type==="f")html+=`<button id="btnSubmit">提交</button>`;
+    if((q.type==="a"||q.type==="n")&&!shown)html+=`<button id="btnSubmit">查看答案</button>`;
+    if((q.type==="a"||q.type==="n")&&shown)html+=`<button class="ok" id="selfOk">答对</button><button class="bad" id="selfBad">答错</button>`;
+    if(q.type==="m"&&!shown)html+=`<button id="btnSubmit">查看答案</button>`;
+    if(q.type==="m"&&shown)html+=`<button class="ok" id="selfOk">答对</button><button class="bad" id="selfBad">答错</button>`;
+    if(q.type==="b"){
+      if((ua&&ua.judge!==undefined)&&!shown)html+=`<button id="btnSubmit">查看答案</button>`;
+      if(shown)html+=`<button class="ok" id="selfOk">理由答对</button><button class="bad" id="selfBad">理由答错</button>`;
+    }
+  }
+  html+=`<button class="gray sm" id="btnFav">${b.fav[q.id]?"★已收藏":"☆收藏"}</button>`;
+  html+=`<button class="gray sm" id="btnMaster">${b.mastered[q.id]?"✓已掌握":"标记掌握"}</button>`;
+  html+=`</div>`;
+  html+=`<div class="row"><button class="gray" id="btnPrev" ${st.idx===0?"disabled":""}>上一题</button><button class="gray" id="btnNext" ${st.idx===st.list.length-1?"disabled":""}>下一题</button><button class="ghost" id="btnExit">退出学习</button></div></div>`;
+  app.innerHTML=html;
+
+  if(q.type==="j"||q.type==="s"){
+    app.querySelectorAll("[data-opt]").forEach(btn=>btn.onclick=()=>{
+      if(st.locked[q.id])return;const v=Number(btn.dataset.opt);st.answered[q.id]=v;const ok=isCorrect(q,v);st.locked[q.id]=true;recordStat(q,ok);markResult(q,ok);if(!ok)st.shown[q.id]=true;save();renderStudyQ();toast(ok?"回答正确":"回答错误");if(ok)autoNext();
+    });
+  }
+  if(q.type==="d"){
+    app.querySelectorAll("[data-opt]").forEach(btn=>btn.onclick=()=>{
+      if(st.locked[q.id])return;const cur=Array.isArray(st.answered[q.id])?st.answered[q.id].slice():[];const i=Number(btn.dataset.opt);const p=cur.indexOf(i);if(p>=0)cur.splice(p,1);else cur.push(i);st.answered[q.id]=cur;renderStudyQ();
+    });
+    const sub=$("#btnSubmit");if(sub)sub.onclick=()=>{
+      const arr=st.answered[q.id];if(!Array.isArray(arr)||!arr.length){toast("请先选择");return}
+      const ok=isCorrect(q,arr);st.locked[q.id]=true;recordStat(q,ok);markResult(q,ok);if(!ok)st.shown[q.id]=true;save();toast(ok?"回答正确":"回答错误");renderStudyQ();if(ok)autoNext();
+    };
+  }
+  if(q.type==="f"){
+    const sub=$("#btnSubmit");
+    if(sub)sub.onclick=()=>{
+      let v;
+      if(q.blanks){v=[];app.querySelectorAll("[data-bi]").forEach(inp=>{v[Number(inp.dataset.bi)]=inp.value});}
+      else{v=$("#fillIn").value;if(!v.trim()){toast("请先填写答案");return}}
+      st.answered[q.id]=v;const ok=isCorrect(q,v);st.locked[q.id]=true;recordStat(q,ok);markResult(q,ok);if(!ok)st.shown[q.id]=true;save();toast(ok?"回答正确":"回答错误");renderStudyQ();if(ok)autoNext();
+    };
+  }
+  if(q.type==="a"||q.type==="m"||q.type==="n"){
+    const ta=$((q.type==="a"||q.type==="n")?"#shortAns":"#matAns");
+    if(ta&&!locked&&!shown)ta.oninput=()=>{st.answered[q.id]=ta.value};
+    const sub=$("#btnSubmit");
+    if(sub)sub.onclick=()=>{const el=$((q.type==="a"||q.type==="n")?"#shortAns":"#matAns");st.answered[q.id]=el?el.value:"";st.shown[q.id]=true;renderStudyQ()};
+    const okB=$("#selfOk"),badB=$("#selfBad");
+    if(okB)okB.onclick=()=>{st.locked[q.id]=true;recordStat(q,true);markResult(q,true);save();toast("已记录：答对");renderStudyQ();autoNext()};
+    if(badB)badB.onclick=()=>{st.locked[q.id]=true;recordStat(q,false);markResult(q,false);save();toast("已记录：答错");renderStudyQ()};
+  }
+  if(q.type==="b"){
+    app.querySelectorAll("[data-j]").forEach(btn=>btn.onclick=()=>{
+      const v=Number(btn.dataset.j);const u=st.answered[q.id]||{};u.judge=v;st.answered[q.id]=u;renderStudyQ();
+    });
+    const ta=$("#reasonIn");if(ta&&!locked&&!shown)ta.oninput=()=>{const u=st.answered[q.id]||{};u.reason=ta.value;st.answered[q.id]=u};
+    const sub=$("#btnSubmit");
+    if(sub)sub.onclick=()=>{st.shown[q.id]=true;renderStudyQ()};
+    const okB=$("#selfOk"),badB=$("#selfBad");
+    if(okB)okB.onclick=()=>{const u=st.answered[q.id]||{};const judgeOk=u.judge===q.judge;const ok=judgeOk&&true;st.locked[q.id]=true;recordStat(q,ok);markResult(q,ok);save();toast(ok?"回答正确":"回答错误");renderStudyQ();if(ok)autoNext()};
+    if(badB)badB.onclick=()=>{const u=st.answered[q.id]||{};const judgeOk=u.judge===q.judge;st.locked[q.id]=true;recordStat(q,false);markResult(q,false);save();toast(judgeOk?"判断对，理由记为错":"回答错误");renderStudyQ()};
+  }
+  $("#btnFav").onclick=()=>{const b=curBank();if(b.fav[q.id])delete b.fav[q.id];else b.fav[q.id]=true;save();renderStudyQ()};
+  $("#btnMaster").onclick=()=>{const b=curBank();if(b.mastered[q.id])delete b.mastered[q.id];else b.mastered[q.id]=true;save();renderStudyQ()};
+  $("#btnPrev").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}if(st.idx>0){st.idx--;renderStudyQ()}};
+  $("#btnNext").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}if(st.idx<st.list.length-1){st.idx++;renderStudyQ()}};
+  $("#btnExit").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}state.study=null;render()};
+}
+
+/* ===== 考试模式 ===== */
+function renderExam(){
+  if(state.exam&&state.exam.list){renderExamQ();return}
+  headerSub("模拟考试");
+  const b=curBank();
+  if(!b){app.innerHTML=`<div class="card"><div class="empty">还没有题库，请先导入</div></div>`;return}
+  const secOpts=b.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  const typeOpts=["j","s","d","f"].map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
+  app.innerHTML=`<div class="card"><h3>考试设置</h3>
+    <label class="chk"><input type="checkbox" id="exFull" checked> 全覆盖模式（每知识点1题）</label>
+    <div class="row" id="countRow" style="display:none"><label class="stat">题量<input type="number" id="exCount" value="20" min="1" max="500" style="width:100px;margin-left:8px"></label></div>
+    <div class="row"><select id="exSec"><option value="">全部板块</option>${secOpts}</select></div>
+    <div class="row"><select id="exType"><option value="">全部客观题型</option>${typeOpts}</select></div>
+    <label class="chk"><input type="checkbox" id="exTimer" checked> 开启计时（每题1分钟）</label>
+    <label class="chk"><input type="checkbox" id="exRandom" checked> 随机抽题</label>
+    <div class="row"><button id="exStart">开始考试</button></div>
+    <div class="stat" id="exHint">全覆盖：每知识点抽1题，只含客观题（判断、单选、多选、填空）。</div>
+  </div>`;
+  const fullBox=$("#exFull");const countRow=$("#countRow");const hint=$("#exHint");
+  fullBox.onchange=()=>{countRow.style.display=fullBox.checked?"none":"block";hint.textContent=fullBox.checked?"全覆盖：每知识点抽1题，只含客观题。":"普通模式：按题量随机抽题。"};
+  $("#exStart").onclick=()=>{
+    const sec=$("#exSec").value,type=$("#exType").value;
+    let list;
+    if(fullBox.checked){
+      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(!sec||q.section===sec)&&(!type||q.type===type));
+      const m={};pool.forEach(q=>{if(!m[q.kp])m[q.kp]=[];m[q.kp].push(q)});
+      list=Object.values(m).map(a=>a[Math.floor(Math.random()*a.length)]);
+    }else{
+      const cnt=Math.max(1,Math.min(500,Number($("#exCount").value)||20));
+      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(!sec||q.section===sec)&&(!type||q.type===type));
+      if($("#exRandom").checked)pool=shuffle(pool);
+      list=pool.slice(0,Math.min(cnt,pool.length));
+    }
+    if(!list.length){toast("没有符合条件的题目");return}
+    list=shuffle(list);
+    const timer=$("#exTimer").checked;
+    state.exam={list,idx:0,answers:{},timer:timer?list.length*60:0,left:timer?list.length*60:0,submitted:false,interval:null};
+    if(timer){state.exam.interval=setInterval(()=>{if(!state.exam||state.exam.submitted)return;state.exam.left--;if(state.exam.left<=0){clearInterval(state.exam.interval);toast("时间到，自动交卷");submitExam()};const el=$("#exTime");if(el)el.textContent=fmtTime(state.exam.left)},1000)}
+    renderExamQ();
+  };
+}
+function fmtTime(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function renderExamQ(){
+  const ex=state.exam;if(!ex)return;
+  if(ex.submitted){renderExamResult();return}
+  const q=ex.list[ex.idx];const ua=ex.answers[q.id];
+  headerSub(`考试 ${ex.idx+1}/${ex.list.length}`+(ex.timer?` · ${fmtTime(ex.left)}`:""));
+  let html=`<div class="card"><div class="meta">${esc(secName(q.section))} · ${esc(q.kp)} · ${typeName(q.type)}</div>
+  <div class="card-list" style="margin-bottom:10px">`;
+  ex.list.forEach((qq,i)=>{const cls="qnum"+(ex.answers[qq.id]!==undefined?" done":"")+(i===ex.idx?" cur":"");html+=`<button class="${cls}" data-jump="${i}">${i+1}</button>`});
+  html+=`</div><div class="progress"><div style="width:${((ex.idx+1)/ex.list.length)*100}%"></div></div>`;
+  const exInlineBlank=q.type==="f"&&q.blanks;/* 同上：考试模式也不重复渲染题干 */
+  if(!exInlineBlank)html+=`<div class="q">${esc(q.q)}</div>`;
+  if(q.type==="j")html+=`<button class="opt ${ua===1?"sel":""}" data-opt="1">正确</button><button class="opt ${ua===0?"sel":""}" data-opt="0">错误</button>`;
+  else if(q.type==="s")q.opts.forEach((o,i)=>html+=`<button class="opt ${ua===i?"sel":""}" data-opt="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`);
+  else if(q.type==="d"){const arr=Array.isArray(ua)?ua:[];q.opts.forEach((o,i)=>html+=`<button class="opt ${arr.includes(i)?"sel":""}" data-opt="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`)}
+  else if(q.type==="f"){
+    if(q.blanks){const parts=q.q.split("______");const arr=Array.isArray(ua)?ua:[];let fh="";parts.forEach((p,i)=>{fh+=esc(p);if(i<parts.length-1)fh+=`<input class="blank" data-bi="${i}" value="${esc(arr[i]||"")}">`});html+=`<div class="q">${fh}</div>`}
+    else html+=`<input type="text" id="exFill" placeholder="请输入答案" value="${esc(ua||"")}">`;
+  }
+  html+=`<div class="row" style="margin-top:12px"><button class="gray" id="exPrev" ${ex.idx===0?"disabled":""}>上一题</button><button class="gray" id="exNext" ${ex.idx===ex.list.length-1?"disabled":""}>下一题</button><button class="bad" id="exSubmit">交卷</button></div></div>`;
+  app.innerHTML=html;
+  const setA=v=>{ex.answers[q.id]=v;renderExamQ()};
+  if(q.type==="j"||q.type==="s")app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>setA(Number(b.dataset.opt)));
+  if(q.type==="d")app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{const cur=Array.isArray(ex.answers[q.id])?ex.answers[q.id].slice():[];const i=Number(b.dataset.opt);const p=cur.indexOf(i);if(p>=0)cur.splice(p,1);else cur.push(i);setA(cur)});
+  if(q.type==="f"){
+    if(q.blanks){app.querySelectorAll("[data-bi]").forEach(inp=>inp.oninput=()=>{const arr=Array.isArray(ex.answers[q.id])?ex.answers[q.id].slice():[];arr[Number(inp.dataset.bi)]=inp.value;ex.answers[q.id]=arr})}
+    else{const inp=$("#exFill");inp.oninput=()=>{ex.answers[q.id]=inp.value}}
+  }
+  app.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ex.idx=Number(b.dataset.jump);renderExamQ()});
+  $("#exPrev").onclick=()=>{if(ex.idx>0){ex.idx--;renderExamQ()}};
+  $("#exNext").onclick=()=>{if(ex.idx<ex.list.length-1){ex.idx++;renderExamQ()}};
+  $("#exSubmit").onclick=()=>{if(confirm("确定交卷吗？"))submitExam()};
+}
+function submitExam(){
+  const ex=state.exam;if(!ex||ex.submitted)return;
+  if(ex.interval)clearInterval(ex.interval);
+  ex.submitted=true;let correct=0;ex.results=[];
+  ex.list.forEach(q=>{const ok=isCorrect(q,ex.answers[q.id]);if(ok)correct++;recordStat(q,ok);if(!ok)addWrong(q);ex.results.push({id:q.id,ok,user:ex.answers[q.id]})});
+  ex.score=correct;ex.total=ex.list.length;
+  const b=curBank();if(b){b.history.unshift({date:Date.now(),score:correct,total:ex.total});if(b.history.length>50)b.history=b.history.slice(0,50)}
+  save();renderExamResult();
+}
+function renderExamResult(){
+  const ex=state.exam;headerSub("考试结果");
+  const pct=Math.round(ex.score/ex.total*100);
+  let html=`<div class="card"><h3>考试结果</h3><div class="big">${pct}分</div><div class="stat">答对 ${ex.score} / ${ex.total} 题</div>
+  <div class="row" style="margin-top:12px"><button id="exAgain">再考一次</button><button class="ghost" id="exBack">返回考试设置</button></div></div>`;
+  html+=`<div class="card"><h3>错题回顾</h3>`;
+  const wrongs=ex.results.filter(r=>!r.ok);
+  if(!wrongs.length)html+=`<div class="empty">全部答对，太棒了！</div>`;
+  else wrongs.forEach(r=>{const q=getQ(r.id);if(!q)return;html+=`<div class="list-item"><div><div style="font-weight:600">${esc(q.q)}</div><div class="stat">你的答案：${esc(r.user===undefined?"未作答":(q.type==="d"?r.user.map(i=>q.opts[i]).join("；"):(q.type==="f"&&q.blanks?r.user.join("；"):r.user)))}　正确答案：${esc(answerText(q))}</div><div class="stat">${esc(q.kp)}</div></div></div>`});
+  html+=`</div>`;
+  app.innerHTML=html;
+  $("#exAgain").onclick=()=>{state.exam=null;render()};
+  $("#exBack").onclick=()=>{state.exam=null;render()};
+}
+
+/* ===== 错题本 ===== */
+function renderWrong(){
+  headerSub("错题本");
+  const b=curBank();
+  if(!b){app.innerHTML=`<div class="card"><div class="empty">还没有题库</div></div>`;return}
+  const ids=Object.keys(b.wrong).map(String).filter(id=>getQ(id));
+  let html=`<div class="card"><h3>错题本（${ids.length}题）</h3><div class="stat">连续答对2次自动移出，也可手动移出。</div>
+  <div class="row" style="margin-top:10px"><button id="wrRedo">重做错题</button><button class="gray" id="wrClear">清空错题</button></div></div>`;
+  if(!ids.length)html+=`<div class="card"><div class="empty">暂无错题</div></div>`;
+  else{html+=`<div class="card">`;ids.forEach(id=>{const q=getQ(id);const w=b.wrong[id];html+=`<div class="list-item"><div><div style="font-weight:600">${esc(q.q)}</div><div class="stat">${esc(q.kp)} · 错${w.count}次 · 连对${w.streak||0}</div></div><button class="gray sm" data-rm="${esc(id)}">移出</button></div>`});html+=`</div>`}
+  app.innerHTML=html;
+  app.querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>{delete b.wrong[x.dataset.rm];save();renderWrong()});
+  $("#wrClear").onclick=()=>{if(confirm("确定清空错题本？")){b.wrong={};save();renderWrong()}};
+  $("#wrRedo").onclick=()=>{if(!ids.length){toast("没有错题");return}state.study={list:shuffle(ids.map(getQ)),idx:0,answered:{},shown:{},locked:{},autoTimer:null};state.tab="study";render()};
+}
+
+/* ===== 统计 ===== */
+function renderStats(){
+  headerSub("统计");
+  const b=curBank();
+  if(!b){app.innerHTML=`<div class="card"><div class="empty">还没有题库</div></div>`;return}
+  const st=b.stats;const pct=st.total?Math.round(st.correct/st.total*100):0;
+  let html=`<div class="card"><h3>总体</h3><div class="big">${pct}%</div><div class="stat">累计答题 ${st.total} 次，答对 ${st.correct} 次</div></div>`;
+  html+=`<div class="card"><h3>各板块正确率</h3>`;
+  b.sections.forEach(s=>{const d=st.bySec[s.id]||{total:0,correct:0};const p=d.total?Math.round(d.correct/d.total*100):0;html+=`<div class="list-item"><span>${esc(s.name)}</span><span class="stat">${d.total?`${p}%（${d.correct}/${d.total}）`:"未作答"}</span></div>`});
+  html+=`</div>`;
+  html+=`<div class="card"><h3>最近考试（最多50条）</h3>`;
+  if(!b.history.length)html+=`<div class="empty">暂无考试记录</div>`;
+  else b.history.forEach(h=>{const p=Math.round(h.score/h.total*100);html+=`<div class="list-item"><span class="stat">${new Date(h.date).toLocaleString()}</span><span class="tag">${p}分（${h.score}/${h.total}）</span></div>`});
+  html+=`</div>`;
+  app.innerHTML=html;
+}
+
+/* ===== 云端同步：GitHub Gist =====
+   只同步学习记录，不同步题目。令牌存在本机 localStorage，不写进网页。 */
+const GH_API="https://api.github.com", SYNC_FILE="quiz-sync.json";
+const K_TOKEN="quiz_gh_token", K_GIST="quiz_gh_gist", K_AT="quiz_sync_at";
+let syncTimer=null, syncing=false, syncErr="";
+
+function ghToken(){return localStorage.getItem(K_TOKEN)||""}
+function ghGistId(){return localStorage.getItem(K_GIST)||""}
+function syncReady(){return !!(ghToken()&&ghGistId())}
+function ghHdr(extra){return Object.assign({Authorization:"Bearer "+ghToken(),Accept:"application/vnd.github+json"},extra||{})}
+function syncAt(){const t=Number(localStorage.getItem(K_AT)||0);return t?new Date(t).toLocaleString():"—"}
+function bankKey(b){return (b.meta&&b.meta.name)||"未命名题库"}
+
+function bankSnapshot(){
+  const out={v:1,updated:Date.now(),banks:{}};
+  Object.values(DB.banks).forEach(b=>{
+    out.banks[bankKey(b)]={
+      wrong:b.wrong||{},mastered:b.mastered||{},fav:b.fav||{},
+      history:(b.history||[]).slice(0,50),
+      stats:b.stats||{total:0,correct:0,bySec:{}}
+    };
+  });
+  return out;
+}
+/* 合并策略：错题取次数大者、收藏与掌握取并集、历史按时间去重、统计取答题总数大的一份 */
+function newerStats(a,b){
+  a=a||{total:0,correct:0,bySec:{}};b=b||{total:0,correct:0,bySec:{}};
+  return (a.total||0)>=(b.total||0)?a:b;
+}
+function mergeWrong(a,b){
+  const o=Object.assign({},a||{});
+  Object.keys(b||{}).forEach(k=>{
+    const x=o[k],y=b[k]||{};
+    o[k]=x?{count:Math.max(x.count||0,y.count||0),streak:Math.max(x.streak||0,y.streak||0),last:Math.max(x.last||0,y.last||0)}:y;
+  });
+  return o;
+}
+function mergeFlag(a,b){return Object.assign({},a||{},b||{})}
+function mergeHistory(a,b){
+  const seen={},out=[];
+  (a||[]).concat(b||[]).sort((x,y)=>(y.date||0)-(x.date||0)).forEach(h=>{
+    if(h&&h.date&&!seen[h.date]){seen[h.date]=1;out.push(h)}
+  });
+  return out.slice(0,50);
+}
+function mergeSnap(local,remote){
+  const out={v:1,updated:Date.now(),banks:Object.assign({},local.banks)};
+  Object.keys(remote.banks||{}).forEach(name=>{
+    const L=out.banks[name],R=remote.banks[name]||{};
+    out.banks[name]=L?{
+      wrong:mergeWrong(L.wrong,R.wrong),
+      mastered:mergeFlag(L.mastered,R.mastered),
+      fav:mergeFlag(L.fav,R.fav),
+      history:mergeHistory(L.history,R.history),
+      stats:newerStats(L.stats,R.stats)
+    }:R;
+  });
+  return out;
+}
+function applySnap(snap){
+  let changed=false;
+  Object.keys(snap.banks||{}).forEach(name=>{
+    const b=Object.values(DB.banks).find(x=>bankKey(x)===name);
+    if(!b)return;
+    const r=snap.banks[name]||{};
+    b.wrong=mergeWrong(b.wrong,r.wrong);
+    b.mastered=mergeFlag(b.mastered,r.mastered);
+    b.fav=mergeFlag(b.fav,r.fav);
+    b.history=mergeHistory(b.history,r.history);
+    b.stats=newerStats(b.stats,r.stats);
+    changed=true;
+  });
+  if(changed)persist();
+  return changed;
+}
+async function ghPull(){
+  const r=await fetch(`${GH_API}/gists/${ghGistId()}`,{headers:ghHdr()});
+  if(!r.ok)throw new Error(r.status===401||r.status===404?"令牌或 Gist 编号无效":"HTTP "+r.status);
+  const j=await r.json();
+  const f=j.files&&j.files[SYNC_FILE];
+  if(!f)return null;
+  let txt=f.content;
+  if(f.truncated&&f.raw_url){txt=await (await fetch(f.raw_url)).text()}
+  return JSON.parse(txt);
+}
+async function ghPush(snap){
+  const r=await fetch(`${GH_API}/gists/${ghGistId()}`,{method:"PATCH",headers:ghHdr({"Content-Type":"application/json"}),body:JSON.stringify({files:{[SYNC_FILE]:{content:JSON.stringify(snap)}}})});
+  if(!r.ok)throw new Error(r.status===401||r.status===404?"令牌或 Gist 编号无效":"HTTP "+r.status);
+  return r.json();
+}
+async function ghCreate(){
+  const body={description:"刷题复习记录（自动同步）",public:false,files:{[SYNC_FILE]:{content:JSON.stringify(bankSnapshot())}}};
+  const r=await fetch(`${GH_API}/gists`,{method:"POST",headers:ghHdr({"Content-Type":"application/json"}),body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status===401?"令牌无效":"HTTP "+r.status);
+  return (await r.json()).id;
+}
+function scheduleSync(){
+  if(!syncReady())return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{syncTimer=null;doPush(true)},2500);
+}
+async function doPush(silent){
+  if(!syncReady()||syncing)return;
+  syncing=true;
+  try{
+    const cloud=await ghPull();                       // 先取再推，避免覆盖另一台设备刚写的内容
+    const snap=cloud?mergeSnap(bankSnapshot(),cloud):bankSnapshot();
+    await ghPush(snap);
+    localStorage.setItem(K_AT,String(Date.now()));
+    applySnap(snap);syncErr="";
+    if(!silent){toast("已同步到云端");if(state.tab==="settings")render()}
+  }catch(e){syncErr=e.message;if(!silent)toast("同步失败："+e.message)}
+  finally{syncing=false}
+}
+async function doPull(silent){
+  if(!syncReady())return false;
+  try{
+    const cloud=await ghPull();
+    if(!cloud){if(!silent)toast("云端还没有记录");return false}
+    const changed=applySnap(cloud);
+    localStorage.setItem(K_AT,String(Date.now()));syncErr="";
+    if(changed&&!state.study&&!state.exam)render();
+    if(!silent){toast(changed?"已拉取云端记录":"云端与本机一致");if(state.tab==="settings")render()}
+    return changed;
+  }catch(e){syncErr=e.message;if(!silent)toast("拉取失败："+e.message);return false}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&syncTimer){clearTimeout(syncTimer);syncTimer=null;doPush(true)}
+});
+
+/* ===== 设置 ===== */
+function renderSettings(){
+  headerSub("设置");
+  const b=curBank();
+  app.innerHTML=`<div class="card"><h3>题库</h3>
+    <div class="stat">${b?"当前："+esc(b.meta.name)+"（"+b.questions.length+"题）":"当前没有题库"}</div>
+    <div class="row" style="margin-top:10px"><button id="goBank">题库管理</button></div>
+  </div>
+  <div class="card"><h3>外观</h3>
+    <label class="chk"><input type="checkbox" id="setDark" ${DB.settings.dark?"checked":""}> 夜间模式</label>
+  </div>
+  <div class="card"><h3>数据管理</h3>
+    <div class="row"><button id="expAll">导出全部数据JSON</button><button class="ghost" id="impAll">导入全部数据JSON</button></div>
+    <div class="row"><button class="bad" id="clearAll">清空全部数据</button></div>
+    <input type="file" id="allFile" accept=".json" style="display:none">
+    <div class="stat">数据保存在当前浏览器。换设备请先导出备份。</div>
+  </div>
+  <div class="card"><h3>云端同步</h3>
+    <div class="stat">${syncReady()?"已连接 · 上次同步 "+syncAt()+(syncErr?" · 最近错误："+esc(syncErr):""):"未连接。填好 GitHub 令牌和 Gist 编号，手机与电脑就能共用一份错题和统计。"}</div>
+    <div class="row" style="margin-top:8px"><input type="password" id="ghTok" placeholder="GitHub 令牌（仅勾 gist 权限）" value="${esc(ghToken())}"></div>
+    <div class="row"><input type="text" id="ghGid" placeholder="Gist 编号" value="${esc(ghGistId())}"></div>
+    <div class="row"><button id="ghSave">保存并连接</button><button class="ghost" id="ghMake">新建 Gist</button></div>
+    <div class="row"><button class="gray sm" id="ghPull">立即拉取</button><button class="gray sm" id="ghPush">立即上传</button><button class="gray sm" id="ghOff">断开</button></div>
+    <div class="stat">只同步错题、收藏、已掌握、统计与考试历史，不同步题目。令牌只存在本机浏览器。</div>
+  </div>
+  <div class="card"><h3>说明</h3><div class="stat">通用刷题复习程序。支持判断题、单选题、多选题、填空题（含多空）、简答题、辨析题、材料题、名词解释。题库通过 JSON 导入。简答题、辨析理由、材料题、名词解释采用自评。多选题全对才得分。</div></div>`;
+  $("#goBank").onclick=()=>{state.bankPage=true;render()};
+  $("#setDark").onchange=e=>{DB.settings.dark=e.target.checked;save();applyDark()};
+  $("#expAll").onclick=()=>{const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="刷题复习全部数据.json";a.click();toast("已导出")};
+  $("#impAll").onclick=()=>$("#allFile").click();
+  $("#allFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.banks){toast("不是完整备份文件");return}DB=Object.assign(defaultDB(),d);save();toast("导入成功");render()}catch(x){toast("文件格式错误")}};r.readAsText(f);e.target.value=""};
+  $("#clearAll").onclick=()=>{if(confirm("确定清空全部数据？包括所有题库和学习记录。")){DB=defaultDB();save();toast("已清空");render()}};
+  $("#ghSave").onclick=async()=>{
+    const t=$("#ghTok").value.trim(),g=$("#ghGid").value.trim();
+    localStorage.setItem(K_TOKEN,t);localStorage.setItem(K_GIST,g);syncErr="";
+    if(!t||!g){toast("已保存，还差令牌或 Gist 编号");render();return}
+    toast("连接中…");await doPull(true);render();
+    toast(syncErr?("连接失败："+syncErr):"已连接");
+  };
+  $("#ghMake").onclick=async()=>{
+    const t=$("#ghTok").value.trim(),g=$("#ghGid").value.trim();
+    if(!t){toast("请先填令牌");return}
+    localStorage.setItem(K_TOKEN,t);localStorage.setItem(K_GIST,g);
+    toast("创建中…");
+    try{
+      const id=await ghCreate();
+      localStorage.setItem(K_GIST,id);localStorage.setItem(K_AT,String(Date.now()));syncErr="";
+      render();toast("已创建，编号已自动填入");
+    }catch(e){toast("创建失败："+e.message)}
+  };
+  $("#ghPull").onclick=()=>doPull(false);
+  $("#ghPush").onclick=()=>doPush(false);
+  $("#ghOff").onclick=()=>{if(confirm("断开后不再自动同步，本机记录保留。")){localStorage.removeItem(K_TOKEN);localStorage.removeItem(K_GIST);toast("已断开");render()}};
+}
+
+document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{
+  if(state.study&&state.study.autoTimer){clearTimeout(state.study.autoTimer);state.study.autoTimer=null}
+  if(state.exam&&state.exam.interval){clearInterval(state.exam.interval);state.exam.interval=null}
+  state.tab=btn.dataset.tab;state.study=null;state.exam=null;state.bankPage=false;render();
+});
+async function loadBundledBank(){
+  try{
+    const r=await fetch("bank.json",{cache:"no-store"});
+    if(!r.ok)return false;
+    const d=await r.json();
+    if(!d||!Array.isArray(d.questions)||!Array.isArray(d.sections))return false;
+    const name=(d.meta&&d.meta.name)||"";
+    if(Object.values(DB.banks).some(b=>bankKey(b)===name))return true;   // 本机已有同名题库，不覆盖学习记录
+    importBank(d,false);
+    return true;
+  }catch(e){return false}
+}
+(async function boot(){
+  if(!Object.keys(DB.banks).length){
+    const ok=await loadBundledBank();
+    /* 只有本地文件方式打开才退回到演示题库；线上取不到 bank.json 说明部署有问题，不该再塞演示题 */
+    if(!ok&&location.protocol==="file:"){const r=importBank(DEMO,false);if(r.ok)toast("已加载演示题库，可在设置→题库管理中删除")}
+  }
+  applyDark();render();
+  if(syncReady()){const changed=await doPull(true);if(changed)render()}
+  if("serviceWorker" in navigator&&location.protocol==="https:"){
+    window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+  }
+})();
+</script>
+</body>
+</html>
