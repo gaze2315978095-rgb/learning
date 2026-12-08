@@ -730,17 +730,21 @@ async function loadBundledBank(){
     const d=await r.json();
     if(!d||!Array.isArray(d.questions)||!Array.isArray(d.sections))return false;
     const name=(d.meta&&d.meta.name)||"";
-    if(Object.values(DB.banks).some(b=>bankKey(b)===name))return true;   // 本机已有同名题库，不覆盖学习记录
-    importBank(d,false);
+    let key=null;
+    Object.keys(DB.banks).forEach(k=>{if(bankKey(DB.banks[k])===name)key=k});
+    if(!key){importBank(d,false);return true}          // 首次：整库导入
+    // 已有同名题库：按 id 增量追加新题，保留学习记录
+    if(DB.cur!==key){DB.cur=key;persist()}
+    const r2=importBank(d,true);
+    if(r2.ok&&r2.added>0)toast("题库已更新：新增 "+r2.added+" 题");
     return true;
   }catch(e){return false}
 }
 (async function boot(){
-  if(!Object.keys(DB.banks).length){
-    const ok=await loadBundledBank();
-    /* 只有本地文件方式打开才退回到演示题库；线上取不到 bank.json 说明部署有问题，不该再塞演示题 */
-    if(!ok&&location.protocol==="file:"){const r=importBank(DEMO,false);if(r.ok)toast("已加载演示题库，可在设置→题库管理中删除")}
-  }
+  /* 每次启动都核对一次题库：新装机整库导入，老装机按 id 增量补题，学习记录不受影响 */
+  const ok=await loadBundledBank();
+  /* 只有本地文件方式打开才退回到演示题库；线上取不到 bank.json 说明部署有问题，不该再塞演示题 */
+  if(!ok&&!Object.keys(DB.banks).length&&location.protocol==="file:"){const r=importBank(DEMO,false);if(r.ok)toast("已加载演示题库，可在设置→题库管理中删除")}
   applyDark();render();
   if(syncReady()){const changed=await doPull(true);if(changed)render()}
   if("serviceWorker" in navigator&&location.protocol==="https:"){

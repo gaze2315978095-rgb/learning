@@ -1,5 +1,5 @@
 /* 离线缓存。改了 index.html / bank.json 之后，把下面的 CACHE 版本号加一，用户端才会换新。 */
-const CACHE = "quiz-v1";
+const CACHE = "quiz-v2";
 const CORE = ["./", "./index.html", "./bank.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
