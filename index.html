@@ -723,27 +723,58 @@ document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{
   if(state.exam&&state.exam.interval){clearInterval(state.exam.interval);state.exam.interval=null}
   state.tab=btn.dataset.tab;state.study=null;state.exam=null;state.bankPage=false;render();
 });
-async function loadBundledBank(){
-  try{
-    const r=await fetch("bank.json",{cache:"no-store"});
-    if(!r.ok)return false;
-    const d=await r.json();
-    if(!d||!Array.isArray(d.questions)||!Array.isArray(d.sections))return false;
-    const name=(d.meta&&d.meta.name)||"";
-    let key=null;
-    Object.keys(DB.banks).forEach(k=>{if(bankKey(DB.banks[k])===name)key=k});
-    if(!key){importBank(d,false);return true}          // 首次：整库导入
-    // 已有同名题库：按 id 增量追加新题，保留学习记录
-    if(DB.cur!==key){DB.cur=key;persist()}
-    const r2=importBank(d,true);
-    if(r2.ok&&r2.added>0)toast("题库已更新：新增 "+r2.added+" 题");
+/* 把一份题库数据并入本机：无则整库导入，版本变了整批换题，版本没变只补新题。
+   三种情况都不碰 wrong / mastered / fav / history / stats，学习记录永远保留。 */
+function upsertBank(d){
+  if(!d||!Array.isArray(d.questions)||!Array.isArray(d.sections))return false;
+  const name=(d.meta&&d.meta.name)||"";
+  let key=null;
+  Object.keys(DB.banks).forEach(k=>{if(bankKey(DB.banks[k])===name)key=k});
+  if(!key){importBank(d,false);return true}            // 首次：整库导入
+  const b=DB.banks[key];
+  if(((b.meta&&b.meta.version)||"")!==((d.meta&&d.meta.version)||"")){
+    b.meta=d.meta;b.sections=d.sections;b.questions=d.questions;
+    if(DB.cur!==key){DB.cur=key}
+    persist();
+    toast(name+" 已更新到 v"+((d.meta&&d.meta.version)||"?"));
     return true;
+  }
+  if(DB.cur!==key){DB.cur=key;persist()}               // 版本没变：按 id 增量补题
+  const r2=importBank(d,true);
+  if(r2.ok&&r2.added>0)toast(name+" 新增 "+r2.added+" 题");
+  return true;
+}
+
+async function loadBankFile(url){
+  try{
+    const r=await fetch(url,{cache:"no-store"});
+    if(!r.ok)return false;
+    return upsertBank(await r.json());
   }catch(e){return false}
 }
+
+/* 优先读 banks/index.json 里列出的所有题库；没有清单时退回单个 bank.json（兼容旧部署） */
+async function loadAllBanks(){
+  let list=null;
+  try{
+    const r=await fetch("banks/index.json",{cache:"no-store"});
+    if(r.ok){
+      const j=await r.json();
+      list=(Array.isArray(j)?j:(j.banks||[])).filter(x=>typeof x==="string"&&x);
+    }
+  }catch(e){}
+  if(list&&list.length){
+    let any=false;
+    for(const f of list){if(await loadBankFile("banks/"+encodeURIComponent(f)))any=true}
+    return any;
+  }
+  return loadBankFile("bank.json");
+}
+
 (async function boot(){
-  /* 每次启动都核对一次题库：新装机整库导入，老装机按 id 增量补题，学习记录不受影响 */
-  const ok=await loadBundledBank();
-  /* 只有本地文件方式打开才退回到演示题库；线上取不到 bank.json 说明部署有问题，不该再塞演示题 */
+  /* 每次启动都核对一次题库：新装机整库导入，老装机按版本号换题或补题 */
+  const ok=await loadAllBanks();
+  /* 只有本地文件方式打开才退回到演示题库；线上取不到题库说明部署有问题，不该再塞演示题 */
   if(!ok&&!Object.keys(DB.banks).length&&location.protocol==="file:"){const r=importBank(DEMO,false);if(r.ok)toast("已加载演示题库，可在设置→题库管理中删除")}
   applyDark();render();
   if(syncReady()){const changed=await doPull(true);if(changed)render()}
