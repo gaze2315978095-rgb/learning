@@ -327,8 +327,9 @@ function renderStudyQ(){
     html+=`<textarea id="shortAns" placeholder="${q.type==="n"?"请写出你的名词解释，再查看参考答案自评":"请先写下你的答案，再查看参考答案自评"}" ${(locked||shown)?"disabled":""}>${esc(ua||"")}</textarea>`;
   }else if(q.type==="b"){
     const u=ua||{};const judged=u.judge!==undefined;
-    html+=`<div class="row"><button class="opt ${judged?(u.judge===1?(q.judge===1?"ok":"bad"):""):""}" data-j="1" ${judged?"disabled":""}>正确</button><button class="opt ${judged?(u.judge===0?(q.judge===0?"ok":"bad"):""):""}" data-j="0" ${judged?"disabled":""}>错误</button></div>`;
-    if(judged)html+=`<textarea id="reasonIn" placeholder="请写出理由" ${shown||locked?"disabled":""}>${esc(u.reason||"")}</textarea>`;
+    html+=`<div class="stat" style="margin:2px 0 4px">先写分析，再作判断</div>`;
+    html+=`<textarea id="reasonIn" placeholder="写出你的判断理由：对在哪、错在哪、依据是什么" ${(shown||locked)?"disabled":""}>${esc(u.reason||"")}</textarea>`;
+    html+=`<div class="row" style="margin-top:8px"><button class="opt ${judged?(u.judge===1?(q.judge===1?"ok":"bad"):""):""}" data-j="1" ${judged?"disabled":""}>正确</button><button class="opt ${judged?(u.judge===0?(q.judge===0?"ok":"bad"):""):""}" data-j="0" ${judged?"disabled":""}>错误</button></div>`;
   }else if(q.type==="m"){
     html+=`<textarea id="matAns" placeholder="请先写下你的答案，再查看参考答案自评" ${(locked||shown)?"disabled":""}>${esc(ua||"")}</textarea>`;
   }
