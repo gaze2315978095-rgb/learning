@@ -268,7 +268,13 @@ function renderStudy(){
   const secOpts=b.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
   const kpOpts=[...new Set(b.questions.map(q=>q.kp))].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
   const typeOpts=Object.keys(TYPES).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
-  app.innerHTML=`<div class="card"><h3>选择学习范围</h3>
+  const rv=studyResume();
+  const resumeCard=rv?`<div class="card"><h3>上次没刷完</h3>
+    <div class="stat">停在第 ${rv.idx+1}/${rv.list.length} 题 · ${new Date(rv.at).toLocaleString()}</div>
+    <div class="row" style="margin-top:8px"><button id="stResume">继续学习</button><button class="gray sm" id="stDrop">放弃这一轮</button></div>
+    <div class="stat">点「继续学习」接着上次的题往下刷；点下面任何一个「开始」都会把这轮覆盖掉。</div>
+  </div>`:"";
+  app.innerHTML=resumeCard+`<div class="card"><h3>选择学习范围</h3>
     <div class="row"><select id="stSec"><option value="">全部板块</option>${secOpts}</select></div>
     <div class="row"><select id="stType"><option value="">全部题型</option>${typeOpts}</select></div>
     <div class="row"><select id="stKp"><option value="">全部知识点</option>${kpOpts}</select></div>
@@ -276,6 +282,10 @@ function renderStudy(){
     <div class="row"><button class="gray sm" id="stWrongOnly">只学错题</button><button class="gray sm" id="stUnmastered">只学未掌握</button><button class="gray sm" id="stFavOnly">只学收藏</button></div>
     <div class="stat">已掌握 ${Object.values(b.mastered).filter(Boolean).length} · 错题 ${Object.keys(b.wrong).length} · 收藏 ${Object.keys(b.fav).length}</div>
   </div>`;
+  if(rv){
+    $("#stResume").onclick=()=>{state.study=rv;render()};
+    $("#stDrop").onclick=()=>{if(confirm("放弃这一轮的进度？")){studyClear();render()}};
+  }
   const getOpts=()=>({sec:$("#stSec").value,type:$("#stType").value,kp:$("#stKp").value,random:true});
   $("#stStart").onclick=()=>startStudy(getOpts());
   $("#stFull").onclick=()=>startStudy({...getOpts(),full:true});
@@ -283,6 +293,29 @@ function renderStudy(){
   $("#stUnmastered").onclick=()=>startStudy({...getOpts(),unmastered:true});
   $("#stFavOnly").onclick=()=>startStudy({...getOpts(),favOnly:true});
 }
+/* ===== 学习进度存档：中途退出可续，点「开始学习」则覆盖 ===== */
+const STUDY_KEY="quiz_study_v1";
+function studySave(){
+  const st=state.study;if(!st||!st.list||!st.list.length)return;
+  try{
+    if(st.list.every(q=>st.locked[q.id])){localStorage.removeItem(STUDY_KEY);return}
+    localStorage.setItem(STUDY_KEY,JSON.stringify({
+      bank:bankKey(curBank()),ids:st.list.map(q=>q.id),idx:st.idx,
+      answered:st.answered,shown:st.shown,locked:st.locked,at:Date.now()
+    }));
+  }catch(e){}
+}
+function studyResume(){
+  try{
+    const raw=localStorage.getItem(STUDY_KEY);if(!raw)return null;
+    const d=JSON.parse(raw);if(!d||!Array.isArray(d.ids))return null;
+    const b=curBank();if(!b||d.bank!==bankKey(b))return null;
+    const list=d.ids.map(id=>getQ(id)).filter(Boolean);
+    if(!list.length)return null;
+    return {list,idx:Math.min(Math.max(0,d.idx||0),list.length-1),answered:d.answered||{},shown:d.shown||{},locked:d.locked||{},autoTimer:null,at:d.at||0};
+  }catch(e){return null}
+}
+function studyClear(){try{localStorage.removeItem(STUDY_KEY)}catch(e){}}
 function startStudy(o){
   const b=curBank();if(!b){toast("请先导入题库");return}
   let list=b.questions.slice();
@@ -295,6 +328,7 @@ function startStudy(o){
   if(o.full){const m={};list.forEach(q=>{if(!m[q.kp])m[q.kp]=[];m[q.kp].push(q)});list=Object.values(m).map(a=>a[Math.floor(Math.random()*a.length)])}
   if(!list.length){toast("没有符合条件的题目");return}
   if(o.random!==false)list=shuffle(list);
+  studyClear();                                   // 开新的一轮，旧进度作废
   state.study={list,idx:0,answered:{},shown:{},locked:{},autoTimer:null};
   render();
 }
@@ -400,7 +434,8 @@ function renderStudyQ(){
   $("#btnMaster").onclick=()=>{const b=curBank();if(b.mastered[q.id]){delete b.mastered[q.id];tomb(b,"m",q.id)}else b.mastered[q.id]=Date.now();save();renderStudyQ()};
   $("#btnPrev").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}if(st.idx>0){st.idx--;renderStudyQ()}};
   $("#btnNext").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}if(st.idx<st.list.length-1){st.idx++;renderStudyQ()}};
-  $("#btnExit").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}state.study=null;render()};
+  $("#btnExit").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}studySave();state.study=null;render()};
+  studySave();   /* 每次渲染都把当前进度落盘，中途退出或刷新都能接上 */
 }
 
 /* ===== 考试模式 ===== */
@@ -687,6 +722,7 @@ async function doPull(silent){
   }catch(e){syncErr=e.message;if(!silent)toast("拉取失败："+e.message);return false}
 }
 document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){if(state.study&&state.study.list)studySave();}
   if(document.hidden&&syncTimer){clearTimeout(syncTimer);syncTimer=null;doPush(true)}
 });
 

@@ -1,5 +1,5 @@
 /* 离线缓存。改了 index.html 或题库文件后，把下面的 CACHE 版本号加一，用户端才会换新。 */
-const CACHE = "quiz-v8";
+const CACHE = "quiz-v9";
 const CORE = ["./", "./index.html", "./banks/index.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
