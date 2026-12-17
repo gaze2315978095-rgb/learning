@@ -1,6 +1,6 @@
-/* 离线缓存。改了 index.html / bank.json 之后，把下面的 CACHE 版本号加一，用户端才会换新。 */
-const CACHE = "quiz-v2";
-const CORE = ["./", "./index.html", "./bank.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+/* 离线缓存。改了 index.html 或题库文件后，把下面的 CACHE 版本号加一，用户端才会换新。 */
+const CACHE = "quiz-v6";
+const CORE = ["./", "./index.html", "./banks/index.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -21,7 +21,7 @@ self.addEventListener("fetch", e => {
   if (url.origin !== location.origin) return;   // GitHub API 不拦，避免缓存掉同步请求
 
   const isDoc = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
-  const isBank = url.pathname.endsWith("bank.json");
+  const isBank = url.pathname.includes("/banks/") || url.pathname.endsWith("bank.json");
 
   if (isDoc || isBank) {
     // 网络优先：有网就取最新，没网回落到缓存

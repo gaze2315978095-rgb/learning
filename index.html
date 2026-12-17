@@ -184,7 +184,7 @@ function answerText(q){
 }
 function recordStat(q,ok){const b=curBank();if(!b)return;b.stats.total++;if(ok)b.stats.correct++;if(!b.stats.bySec[q.section])b.stats.bySec[q.section]={total:0,correct:0};b.stats.bySec[q.section].total++;if(ok)b.stats.bySec[q.section].correct++}
 function addWrong(q){const b=curBank();if(!b)return;const w=b.wrong[q.id]||{count:0,last:0,streak:0};w.count++;w.last=Date.now();w.streak=0;b.wrong[q.id]=w}
-function markResult(q,ok){const b=curBank();if(!b)return;if(ok){if(b.wrong[q.id]){b.wrong[q.id].streak=(b.wrong[q.id].streak||0)+1;if(b.wrong[q.id].streak>=2)delete b.wrong[q.id]}}else addWrong(q)}
+function markResult(q,ok){const b=curBank();if(!b)return;if(ok){if(b.wrong[q.id]){b.wrong[q.id].streak=(b.wrong[q.id].streak||0)+1;if(b.wrong[q.id].streak>=2){delete b.wrong[q.id];tomb(b,'w',q.id)}}}else addWrong(q)}
 
 function render(){
   applyDark();
@@ -395,8 +395,8 @@ function renderStudyQ(){
     if(okB)okB.onclick=()=>{const u=st.answered[q.id]||{};const judgeOk=u.judge===q.judge;const ok=judgeOk&&true;st.locked[q.id]=true;recordStat(q,ok);markResult(q,ok);save();toast(ok?"回答正确":"回答错误");renderStudyQ();if(ok)autoNext()};
     if(badB)badB.onclick=()=>{const u=st.answered[q.id]||{};const judgeOk=u.judge===q.judge;st.locked[q.id]=true;recordStat(q,false);markResult(q,false);save();toast(judgeOk?"判断对，理由记为错":"回答错误");renderStudyQ()};
   }
-  $("#btnFav").onclick=()=>{const b=curBank();if(b.fav[q.id])delete b.fav[q.id];else b.fav[q.id]=true;save();renderStudyQ()};
-  $("#btnMaster").onclick=()=>{const b=curBank();if(b.mastered[q.id])delete b.mastered[q.id];else b.mastered[q.id]=true;save();renderStudyQ()};
+  $("#btnFav").onclick=()=>{const b=curBank();if(b.fav[q.id]){delete b.fav[q.id];tomb(b,"f",q.id)}else b.fav[q.id]=Date.now();save();renderStudyQ()};
+  $("#btnMaster").onclick=()=>{const b=curBank();if(b.mastered[q.id]){delete b.mastered[q.id];tomb(b,"m",q.id)}else b.mastered[q.id]=Date.now();save();renderStudyQ()};
   $("#btnPrev").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}if(st.idx>0){st.idx--;renderStudyQ()}};
   $("#btnNext").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}if(st.idx<st.list.length-1){st.idx++;renderStudyQ()}};
   $("#btnExit").onclick=()=>{if(st.autoTimer){clearTimeout(st.autoTimer);st.autoTimer=null}state.study=null;render()};
@@ -511,8 +511,8 @@ function renderWrong(){
   if(!ids.length)html+=`<div class="card"><div class="empty">暂无错题</div></div>`;
   else{html+=`<div class="card">`;ids.forEach(id=>{const q=getQ(id);const w=b.wrong[id];html+=`<div class="list-item"><div><div style="font-weight:600">${esc(q.q)}</div><div class="stat">${esc(q.kp)} · 错${w.count}次 · 连对${w.streak||0}</div></div><button class="gray sm" data-rm="${esc(id)}">移出</button></div>`});html+=`</div>`}
   app.innerHTML=html;
-  app.querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>{delete b.wrong[x.dataset.rm];save();renderWrong()});
-  $("#wrClear").onclick=()=>{if(confirm("确定清空错题本？")){b.wrong={};save();renderWrong()}};
+  app.querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>{delete b.wrong[x.dataset.rm];tomb(b,"w",x.dataset.rm);save();renderWrong()});
+  $("#wrClear").onclick=()=>{if(confirm("确定清空错题本？")){b.wrong={};b.clearW=Date.now();save();renderWrong()}};
   $("#wrRedo").onclick=()=>{if(!ids.length){toast("没有错题");return}state.study={list:shuffle(ids.map(getQ)),idx:0,answered:{},shown:{},locked:{},autoTimer:null};state.tab="study";render()};
 }
 
@@ -547,30 +547,49 @@ function syncAt(){const t=Number(localStorage.getItem(K_AT)||0);return t?new Dat
 function bankKey(b){return (b.meta&&b.meta.name)||"未命名题库"}
 
 function bankSnapshot(){
-  const out={v:1,updated:Date.now(),banks:{}};
+  const out={v:2,updated:Date.now(),banks:{}};
   Object.values(DB.banks).forEach(b=>{
     out.banks[bankKey(b)]={
       wrong:b.wrong||{},mastered:b.mastered||{},fav:b.fav||{},
+      tomb:b.tomb||{},clearW:b.clearW||0,
       history:(b.history||[]).slice(0,50),
       stats:b.stats||{total:0,correct:0,bySec:{}}
     };
   });
   return out;
 }
-/* 合并策略：错题取次数大者、收藏与掌握取并集、历史按时间去重、统计取答题总数大的一份 */
+/* 删除记录：删掉的东西要留个时间戳，否则合并时会被另一端的旧数据复活 */
+function tomb(b,k,id){(b.tomb||(b.tomb={}))[k]=b.tomb[k]||{};b.tomb[k][id]=Date.now()}
 function newerStats(a,b){
   a=a||{total:0,correct:0,bySec:{}};b=b||{total:0,correct:0,bySec:{}};
   return (a.total||0)>=(b.total||0)?a:b;
 }
-function mergeWrong(a,b){
-  const o=Object.assign({},a||{});
-  Object.keys(b||{}).forEach(k=>{
-    const x=o[k],y=b[k]||{};
-    o[k]=x?{count:Math.max(x.count||0,y.count||0),streak:Math.max(x.streak||0,y.streak||0),last:Math.max(x.last||0,y.last||0)}:y;
+function tOf(v){return typeof v==="number"?v:(v?1:0)}
+function mergeTomb(a,b){const o=Object.assign({},a||{});Object.keys(b||{}).forEach(k=>{o[k]=Math.max(o[k]||0,b[k]||0)});return o}
+function mergeWrong(a,b,tw,clearW){
+  const out={};
+  const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
+  keys.forEach(k=>{
+    const x=a&&a[k],y=b&&b[k];
+    if(!x&&!y)return;
+    const e={
+      count:Math.max((x&&x.count)||0,(y&&y.count)||0),
+      streak:Math.max((x&&x.streak)||0,(y&&y.streak)||0),
+      last:Math.max((x&&x.last)||0,(y&&y.last)||0)
+    };
+    if(e.last>(tw[k]||0)&&e.last>(clearW||0))out[k]=e;
   });
-  return o;
+  return out;
 }
-function mergeFlag(a,b){return Object.assign({},a||{},b||{})}
+function mergeFlags(a,b,tm){
+  const out={};
+  const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
+  keys.forEach(k=>{
+    const v=Math.max(tOf(a&&a[k]),tOf(b&&b[k]));
+    if(v>(tm[k]||0)&&v>0)out[k]=v;
+  });
+  return out;
+}
 function mergeHistory(a,b){
   const seen={},out=[];
   (a||[]).concat(b||[]).sort((x,y)=>(y.date||0)-(x.date||0)).forEach(h=>{
@@ -578,17 +597,27 @@ function mergeHistory(a,b){
   });
   return out.slice(0,50);
 }
+/* 合并策略：错题取次数大者、收藏与掌握取并集、历史按时间去重、统计取答题总数大的一份；
+   删除优先——晚于删除时间戳的才保留 */
+function mergeBank(L,R){
+  const lt=L.tomb||{},rt=R.tomb||{};
+  const tw=mergeTomb(lt.w,rt.w),tf=mergeTomb(lt.f,rt.f),tm=mergeTomb(lt.m,rt.m);
+  const clearW=Math.max(L.clearW||0,R.clearW||0);
+  return {
+    wrong:mergeWrong(L.wrong,R.wrong,tw,clearW),
+    mastered:mergeFlags(L.mastered,R.mastered,tm),
+    fav:mergeFlags(L.fav,R.fav,tf),
+    tomb:{w:tw,f:tf,m:tm},
+    clearW,
+    history:mergeHistory(L.history,R.history),
+    stats:newerStats(L.stats,R.stats)
+  };
+}
 function mergeSnap(local,remote){
-  const out={v:1,updated:Date.now(),banks:Object.assign({},local.banks)};
+  const out={v:2,updated:Date.now(),banks:Object.assign({},local.banks)};
   Object.keys(remote.banks||{}).forEach(name=>{
     const L=out.banks[name],R=remote.banks[name]||{};
-    out.banks[name]=L?{
-      wrong:mergeWrong(L.wrong,R.wrong),
-      mastered:mergeFlag(L.mastered,R.mastered),
-      fav:mergeFlag(L.fav,R.fav),
-      history:mergeHistory(L.history,R.history),
-      stats:newerStats(L.stats,R.stats)
-    }:R;
+    out.banks[name]=L?mergeBank(L,R):R;
   });
   return out;
 }
@@ -597,12 +626,9 @@ function applySnap(snap){
   Object.keys(snap.banks||{}).forEach(name=>{
     const b=Object.values(DB.banks).find(x=>bankKey(x)===name);
     if(!b)return;
-    const r=snap.banks[name]||{};
-    b.wrong=mergeWrong(b.wrong,r.wrong);
-    b.mastered=mergeFlag(b.mastered,r.mastered);
-    b.fav=mergeFlag(b.fav,r.fav);
-    b.history=mergeHistory(b.history,r.history);
-    b.stats=newerStats(b.stats,r.stats);
+    const m=mergeBank({wrong:b.wrong,mastered:b.mastered,fav:b.fav,tomb:b.tomb,clearW:b.clearW,history:b.history,stats:b.stats},snap.banks[name]||{});
+    b.wrong=m.wrong;b.mastered=m.mastered;b.fav=m.fav;b.tomb=m.tomb;b.clearW=m.clearW;
+    b.history=m.history;b.stats=m.stats;
     changed=true;
   });
   if(changed)persist();
