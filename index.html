@@ -90,6 +90,7 @@ function typeName(t){return TYPES[t]||t}
 function curBank(){return DB.banks[DB.cur]||null}
 function curQs(){const b=curBank();return b?b.questions:[]}
 function getQ(id){return curQs().find(q=>q.id===id)}
+function archivedIds(b){const o=new Set();((b&&b.sections)||[]).forEach(s=>{if(s.archived)o.add(s.id)});return o}
 function secName(id){const b=curBank();if(!b)return id;const s=b.sections.find(x=>x.id===id);return s?s.name:id}
 function headerSub(t){$("#hdrSub").textContent=t||""}
 function applyDark(){document.body.classList.toggle("dark",!!DB.settings.dark)}
@@ -265,7 +266,9 @@ function renderStudy(){
   headerSub("学习模式");
   const b=curBank();
   if(!b){app.innerHTML=`<div class="card"><div class="empty">还没有题库，请先到设置页导入题库</div><div class="row"><button id="goBank">去题库管理</button></div></div>`;$("#goBank").onclick=()=>{state.bankPage=true;render()};return}
-  const secOpts=b.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  const archSecs=b.sections.filter(s=>s.archived);
+  const secOpts=b.sections.filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")
+    +(archSecs.length?`<optgroup label="备用区（已划出）">${archSecs.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`:"");
   const kpOpts=[...new Set(b.questions.map(q=>q.kp))].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
   const typeOpts=Object.keys(TYPES).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
   const rv=studyResume();
@@ -320,6 +323,7 @@ function startStudy(o){
   const b=curBank();if(!b){toast("请先导入题库");return}
   let list=b.questions.slice();
   if(o.sec)list=list.filter(q=>q.section===o.sec);
+  else{const ar=archivedIds(b);list=list.filter(q=>!ar.has(q.section))}
   if(o.type)list=list.filter(q=>q.type===o.type);
   if(o.kp)list=list.filter(q=>q.kp===o.kp);
   if(o.wrongOnly)list=list.filter(q=>b.wrong[q.id]);
@@ -444,7 +448,9 @@ function renderExam(){
   headerSub("模拟考试");
   const b=curBank();
   if(!b){app.innerHTML=`<div class="card"><div class="empty">还没有题库，请先导入</div></div>`;return}
-  const secOpts=b.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  const archSecs=b.sections.filter(s=>s.archived);
+  const secOpts=b.sections.filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")
+    +(archSecs.length?`<optgroup label="备用区（已划出）">${archSecs.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`:"");
   const typeOpts=["j","s","d","f"].map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
   app.innerHTML=`<div class="card"><h3>考试设置</h3>
     <label class="chk"><input type="checkbox" id="exFull" checked> 全覆盖模式（每知识点1题）</label>
@@ -460,14 +466,15 @@ function renderExam(){
   fullBox.onchange=()=>{countRow.style.display=fullBox.checked?"none":"block";hint.textContent=fullBox.checked?"全覆盖：每知识点抽1题，只含客观题。":"普通模式：按题量随机抽题。"};
   $("#exStart").onclick=()=>{
     const sec=$("#exSec").value,type=$("#exType").value;
+    const arch=archivedIds(b);
     let list;
     if(fullBox.checked){
-      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(!sec||q.section===sec)&&(!type||q.type===type));
+      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(sec?q.section===sec:!arch.has(q.section))&&(!type||q.type===type));
       const m={};pool.forEach(q=>{if(!m[q.kp])m[q.kp]=[];m[q.kp].push(q)});
       list=Object.values(m).map(a=>a[Math.floor(Math.random()*a.length)]);
     }else{
       const cnt=Math.max(1,Math.min(500,Number($("#exCount").value)||20));
-      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(!sec||q.section===sec)&&(!type||q.type===type));
+      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(sec?q.section===sec:!arch.has(q.section))&&(!type||q.type===type));
       if($("#exRandom").checked)pool=shuffle(pool);
       list=pool.slice(0,Math.min(cnt,pool.length));
     }
