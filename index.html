@@ -73,7 +73,7 @@ nav b{font-size:17px;line-height:1}
 <div class="toast" id="toast"></div>
 <script>
 const LS_KEY="generic_quiz_v1";
-const TYPES={j:"判断题",s:"单选题",d:"多选题",f:"填空题",a:"简答题",b:"辨析题",m:"材料题",n:"名词解释"};
+const TYPES={j:"判断题",s:"单选题",d:"多选题",x:"不定项选择题",f:"填空题",a:"简答题",b:"辨析题",m:"材料题",n:"名词解释"};
 let DB=load();
 let state={tab:"study",study:null,exam:null,bankPage:false};
 
@@ -112,11 +112,11 @@ function validateBank(d){
     if(!q.section||!secIds.has(q.section))errs.push(p+"板块无效");
     if(!q.kp)errs.push(p+"缺少知识点");
     if(!q.q)errs.push(p+"缺少题干");
-    if(!["j","s","d","f","a","b","m","n"].includes(q.type))errs.push(p+"题型无效");
-    if(q.type==="s"||q.type==="d"){
+    if(!["j","s","d","x","f","a","b","m","n"].includes(q.type))errs.push(p+"题型无效");
+    if(q.type==="s"||q.type==="d"||q.type==="x"){
       if(!Array.isArray(q.opts)||q.opts.length<2)errs.push(p+"选项不足");
       if(q.type==="s"&&(typeof q.ans!=="number"||q.ans<0||q.ans>=q.opts.length))errs.push(p+"单选答案无效");
-      if(q.type==="d"&&(!Array.isArray(q.ans)||!q.ans.length||q.ans.some(a=>a<0||a>=q.opts.length)))errs.push(p+"多选答案无效");
+      if((q.type==="d"||q.type==="x")&&(!Array.isArray(q.ans)||!q.ans.length||q.ans.some(a=>a<0||a>=q.opts.length)))errs.push(p+"多选/不定项答案无效");
     }
     if(q.type==="j"&&q.ans!==1&&q.ans!==0)errs.push(p+"判断答案无效");
     if(q.type==="f"){
@@ -168,7 +168,7 @@ function isCorrect(q,u){
   if(u==null)return false;
   if(q.type==="j")return u===q.ans;
   if(q.type==="s")return u===q.ans;
-  if(q.type==="d")return Array.isArray(u)&&u.slice().sort().join()===q.ans.slice().sort().join();
+  if(q.type==="d"||q.type==="x")return Array.isArray(u)&&u.slice().sort().join()===q.ans.slice().sort().join();
   if(q.type==="f"){
     if(q.blanks){if(!Array.isArray(u))return false;return q.blanks.every((acc,i)=>acc.some(a=>norm(a)===norm(u[i]||"")))}
     return q.ans.some(a=>norm(a)===norm(u));
@@ -178,7 +178,7 @@ function isCorrect(q,u){
 function answerText(q){
   if(q.type==="j")return q.ans?"正确":"错误";
   if(q.type==="s")return q.opts[q.ans];
-  if(q.type==="d")return q.ans.map(i=>q.opts[i]).join("；");
+  if(q.type==="d"||q.type==="x")return q.ans.map(i=>q.opts[i]).join("；");
   if(q.type==="f"){if(q.blanks)return q.blanks.map(x=>x.join("/")).join("；");return q.ans.join(" / ")}
   if(q.type==="b")return"判断："+(q.judge?"正确":"错误")+"；理由："+q.ans;
   return q.ans;
@@ -270,7 +270,8 @@ function renderStudy(){
   const secOpts=b.sections.filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")
     +(archSecs.length?`<optgroup label="备用区（已划出）">${archSecs.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`:"");
   const kpOpts=[...new Set(b.questions.map(q=>q.kp))].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
-  const typeOpts=Object.keys(TYPES).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
+  const present=new Set(b.questions.filter(q=>!(b.sections.find(s=>s.id===q.section)||{}).archived).map(q=>q.type));
+  const typeOpts=Object.keys(TYPES).filter(k=>present.has(k)).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
   const rv=studyResume();
   const resumeCard=rv?`<div class="card"><h3>上次没刷完</h3>
     <div class="stat">停在第 ${rv.idx+1}/${rv.list.length} 题 · ${new Date(rv.at).toLocaleString()}</div>
@@ -350,7 +351,7 @@ function renderStudyQ(){
     html+=mk(1)+mk(0);
   }else if(q.type==="s"){
     q.opts.forEach((o,i)=>{let c="opt";if(locked){if(q.ans===i)c+=" ok";else if(ua===i)c+=" bad"}else if(ua===i)c+=" sel";html+=`<button class="${c}" data-opt="${i}" ${locked?"disabled":""}>${String.fromCharCode(65+i)}. ${esc(o)}</button>`});
-  }else if(q.type==="d"){
+  }else if(q.type==="d"||q.type==="x"){
     const arr=Array.isArray(ua)?ua:[];
     q.opts.forEach((o,i)=>{let c="opt";const sel=arr.includes(i);const right=q.ans.includes(i);if(locked){if(right)c+=" ok";else if(sel)c+=" bad"}else if(sel)c+=" sel";html+=`<button class="${c}" data-opt="${i}" ${locked?"disabled":""}>${String.fromCharCode(65+i)}. ${esc(o)}</button>`});
   }else if(q.type==="f"){
@@ -375,7 +376,7 @@ function renderStudyQ(){
   if(q.source)html+=`<div class="stat" style="margin-top:6px">原文依据：${esc(q.source)}</div>`;
   html+=`<div class="row" style="margin-top:12px">`;
   if(!locked){
-    if(q.type==="d"||q.type==="f")html+=`<button id="btnSubmit">提交</button>`;
+    if(q.type==="d"||q.type==="x"||q.type==="f")html+=`<button id="btnSubmit">提交</button>`;
     if((q.type==="a"||q.type==="n")&&!shown)html+=`<button id="btnSubmit">查看答案</button>`;
     if((q.type==="a"||q.type==="n")&&shown)html+=`<button class="ok" id="selfOk">答对</button><button class="bad" id="selfBad">答错</button>`;
     if(q.type==="m"&&!shown)html+=`<button id="btnSubmit">查看答案</button>`;
@@ -396,7 +397,7 @@ function renderStudyQ(){
       if(st.locked[q.id])return;const v=Number(btn.dataset.opt);st.answered[q.id]=v;const ok=isCorrect(q,v);st.locked[q.id]=true;recordStat(q,ok);markResult(q,ok);if(!ok)st.shown[q.id]=true;save();renderStudyQ();toast(ok?"回答正确":"回答错误");if(ok)autoNext();
     });
   }
-  if(q.type==="d"){
+  if(q.type==="d"||q.type==="x"){
     app.querySelectorAll("[data-opt]").forEach(btn=>btn.onclick=()=>{
       if(st.locked[q.id])return;const cur=Array.isArray(st.answered[q.id])?st.answered[q.id].slice():[];const i=Number(btn.dataset.opt);const p=cur.indexOf(i);if(p>=0)cur.splice(p,1);else cur.push(i);st.answered[q.id]=cur;renderStudyQ();
     });
@@ -451,7 +452,8 @@ function renderExam(){
   const archSecs=b.sections.filter(s=>s.archived);
   const secOpts=b.sections.filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")
     +(archSecs.length?`<optgroup label="备用区（已划出）">${archSecs.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`:"");
-  const typeOpts=["j","s","d","f"].map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
+  const present=new Set(b.questions.filter(q=>!(b.sections.find(s=>s.id===q.section)||{}).archived).map(q=>q.type));
+  const typeOpts=["j","s","d","x","f"].filter(k=>present.has(k)).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join("");
   app.innerHTML=`<div class="card"><h3>考试设置</h3>
     <label class="chk"><input type="checkbox" id="exFull" checked> 全覆盖模式（每知识点1题）</label>
     <div class="row" id="countRow" style="display:none"><label class="stat">题量<input type="number" id="exCount" value="20" min="1" max="500" style="width:100px;margin-left:8px"></label></div>
@@ -469,12 +471,12 @@ function renderExam(){
     const arch=archivedIds(b);
     let list;
     if(fullBox.checked){
-      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(sec?q.section===sec:!arch.has(q.section))&&(!type||q.type===type));
+      let pool=b.questions.filter(q=>["j","s","d","x","f"].includes(q.type)&&(sec?q.section===sec:!arch.has(q.section))&&(!type||q.type===type));
       const m={};pool.forEach(q=>{if(!m[q.kp])m[q.kp]=[];m[q.kp].push(q)});
       list=Object.values(m).map(a=>a[Math.floor(Math.random()*a.length)]);
     }else{
       const cnt=Math.max(1,Math.min(500,Number($("#exCount").value)||20));
-      let pool=b.questions.filter(q=>["j","s","d","f"].includes(q.type)&&(sec?q.section===sec:!arch.has(q.section))&&(!type||q.type===type));
+      let pool=b.questions.filter(q=>["j","s","d","x","f"].includes(q.type)&&(sec?q.section===sec:!arch.has(q.section))&&(!type||q.type===type));
       if($("#exRandom").checked)pool=shuffle(pool);
       list=pool.slice(0,Math.min(cnt,pool.length));
     }
@@ -500,7 +502,7 @@ function renderExamQ(){
   if(!exInlineBlank)html+=`<div class="q">${esc(q.q)}</div>`;
   if(q.type==="j")html+=`<button class="opt ${ua===1?"sel":""}" data-opt="1">正确</button><button class="opt ${ua===0?"sel":""}" data-opt="0">错误</button>`;
   else if(q.type==="s")q.opts.forEach((o,i)=>html+=`<button class="opt ${ua===i?"sel":""}" data-opt="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`);
-  else if(q.type==="d"){const arr=Array.isArray(ua)?ua:[];q.opts.forEach((o,i)=>html+=`<button class="opt ${arr.includes(i)?"sel":""}" data-opt="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`)}
+  else if(q.type==="d"||q.type==="x"){const arr=Array.isArray(ua)?ua:[];q.opts.forEach((o,i)=>html+=`<button class="opt ${arr.includes(i)?"sel":""}" data-opt="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`)}
   else if(q.type==="f"){
     if(q.blanks){const parts=q.q.split("______");const arr=Array.isArray(ua)?ua:[];let fh="";parts.forEach((p,i)=>{fh+=esc(p);if(i<parts.length-1)fh+=`<input class="blank" data-bi="${i}" value="${esc(arr[i]||"")}">`});html+=`<div class="q">${fh}</div>`}
     else html+=`<input type="text" id="exFill" placeholder="请输入答案" value="${esc(ua||"")}">`;
@@ -509,7 +511,7 @@ function renderExamQ(){
   app.innerHTML=html;
   const setA=v=>{ex.answers[q.id]=v;renderExamQ()};
   if(q.type==="j"||q.type==="s")app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>setA(Number(b.dataset.opt)));
-  if(q.type==="d")app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{const cur=Array.isArray(ex.answers[q.id])?ex.answers[q.id].slice():[];const i=Number(b.dataset.opt);const p=cur.indexOf(i);if(p>=0)cur.splice(p,1);else cur.push(i);setA(cur)});
+  if(q.type==="d"||q.type==="x")app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{const cur=Array.isArray(ex.answers[q.id])?ex.answers[q.id].slice():[];const i=Number(b.dataset.opt);const p=cur.indexOf(i);if(p>=0)cur.splice(p,1);else cur.push(i);setA(cur)});
   if(q.type==="f"){
     if(q.blanks){app.querySelectorAll("[data-bi]").forEach(inp=>inp.oninput=()=>{const arr=Array.isArray(ex.answers[q.id])?ex.answers[q.id].slice():[];arr[Number(inp.dataset.bi)]=inp.value;ex.answers[q.id]=arr})}
     else{const inp=$("#exFill");inp.oninput=()=>{ex.answers[q.id]=inp.value}}
@@ -536,7 +538,7 @@ function renderExamResult(){
   html+=`<div class="card"><h3>错题回顾</h3>`;
   const wrongs=ex.results.filter(r=>!r.ok);
   if(!wrongs.length)html+=`<div class="empty">全部答对，太棒了！</div>`;
-  else wrongs.forEach(r=>{const q=getQ(r.id);if(!q)return;html+=`<div class="list-item"><div><div style="font-weight:600">${esc(q.q)}</div><div class="stat">你的答案：${esc(r.user===undefined?"未作答":(q.type==="d"?r.user.map(i=>q.opts[i]).join("；"):(q.type==="f"&&q.blanks?r.user.join("；"):r.user)))}　正确答案：${esc(answerText(q))}</div><div class="stat">${esc(q.kp)}</div></div></div>`});
+  else wrongs.forEach(r=>{const q=getQ(r.id);if(!q)return;html+=`<div class="list-item"><div><div style="font-weight:600">${esc(q.q)}</div><div class="stat">你的答案：${esc(r.user===undefined?"未作答":((q.type==="d"||q.type==="x")?r.user.map(i=>q.opts[i]).join("；"):(q.type==="f"&&q.blanks?r.user.join("；"):r.user)))}　正确答案：${esc(answerText(q))}</div><div class="stat">${esc(q.kp)}</div></div></div>`});
   html+=`</div>`;
   app.innerHTML=html;
   $("#exAgain").onclick=()=>{state.exam=null;render()};
